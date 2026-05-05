@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intrusion Prediction Using ML in Java</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">IP</div>
+                <div>
+                    <h1><span>Intrusion Prediction</span></h1>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <p class="nav-title">Monitoring</p>
+                <button class="nav-link active" data-view="dashboard">Dashboard</button>
+                <button class="nav-link" data-view="alerts">Live Alerts</button>
+                <button class="nav-link" data-view="health">System Health</button>
+            </div>
+
+            <div class="nav-group">
+                <p class="nav-title">Defense Management</p>
+                <button class="nav-link" data-view="blacklist">IP Blacklist</button>
+                <button class="nav-link" data-view="forensics">Forensics</button>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="nav-link" data-view="settings">Settings</button>
+                <button class="logout-link">Logout</button>
+            </div>
+        </aside>
+
+        <section class="dashboard">
+            <header class="topbar">
+                <div>
+                    <h2 id="pageTitle">Intrusion Prediction Overview</h2>
+                    <div class="status-chip">Live Monitoring Active</div>
+                </div>
+
+                <div class="topbar-summary">
+                    <div>
+                        <span>Threat Level</span>
+                        <strong id="threatLevelValue">Elevated</strong>
+                    </div>
+                    <div>
+                        <span>ML Confidence</span>
+                        <strong id="mlConfidenceValue">Loading...</strong>
+                    </div>
+                </div>
+            </header>
+
+            <section class="view-section active" data-section="dashboard">
+                <section class="metric-grid">
+                    <article class="metric-card">
+                        <div class="metric-icon blue">N</div>
+                        <div>
+                            <p>Requests/Sec</p>
+                            <strong id="requestsValue">1,482</strong>
+                        </div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-icon cyan">S</div>
+                        <div>
+                            <p>Blocked IPs</p>
+                            <strong id="blockedValue">247</strong>
+                        </div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-icon red">!</div>
+                        <div>
+                            <p>Critical Alerts</p>
+                            <strong id="criticalAlertsValue">3</strong>
+                        </div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-icon slate">L</div>
+                        <div>
+                            <p>System Load</p>
+                            <strong id="systemLoadValue">12.4%</strong>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="content-grid">
+                    <section class="panel panel-chart">
+                        <div class="panel-head">
+                            <div>
+                                <h3>Live Traffic Monitoring</h3>
+                                <p>Network requests vs detected anomalies over the last 24 hours</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <svg id="trafficChart" viewBox="0 0 760 320" preserveAspectRatio="none" aria-label="Traffic chart"></svg>
+                            <div id="chartTooltip" class="chart-tooltip hidden"></div>
+                            <div class="chart-axis">
+                                <span>00:00</span>
+                                <span>04:00</span>
+                                <span>08:00</span>
+                                <span>12:00</span>
+                                <span>16:00</span>
+                                <span>20:00</span>
+                                <span>23:59</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel panel-side">
+                        <div class="panel-head">
+                            <div>
+                                <h3>Recent Alerts</h3>
+                                <p>Real-time security events detected by SentinelScope</p>
+                            </div>
+                        </div>
+
+                        <div id="alertsList" class="alert-list"></div>
+                    </section>
+                </section>
+
+                <section class="content-grid lower-grid">
+                    <section class="panel panel-wide">
+                        <div class="panel-head panel-head-inline">
+                            <div>
+                                <h3>Signature-Based Threat List</h3>
+                                <p>Database of known malicious IPs and entities</p>
+                            </div>
+                            <div class="toolbar">
+                                <input id="ipSearch" type="text" placeholder="Search IPs...">
+                                <button type="button" id="addIpButton" class="action-button">Add IP</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>IP Address</th>
+                                        <th>Reputation</th>
+                                        <th>Category</th>
+                                        <th>Last Seen</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="threatTableBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="stack-column">
+                        <section class="panel">
+                            <div class="panel-head">
+                                <div>
+                                    <h3>System Health</h3>
+                                    <p>Real-time status of SentinelScope modules</p>
+                                </div>
+                            </div>
+
+                            <div class="health-cards">
+                                <article class="health-card">
+                                    <span>ML Engine</span>
+                                    <strong>Healthy</strong>
+                                </article>
+                                <article class="health-card">
+                                    <span>Signature DB</span>
+                                    <strong>Up to Date</strong>
+                                </article>
+                            </div>
+
+                            <div class="progress-group">
+                                <div class="progress-row">
+                                    <span>CPU Load</span>
+                                    <strong id="cpuLoadValue">14%</strong>
+                                </div>
+                                <div class="progress-bar"><span id="cpuLoadBar" style="width:14%"></span></div>
+                            </div>
+
+                            <div class="progress-group">
+                                <div class="progress-row">
+                                    <span>Memory Usage</span>
+                                    <strong id="memoryUsageValue">30%</strong>
+                                </div>
+                                <div class="progress-bar"><span id="memoryUsageBar" style="width:30%"></span></div>
+                            </div>
+
+                            <div class="uptime">
+                                <span>Uptime:</span>
+                                <strong>14d 6h 22m</strong>
+                            </div>
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel-head">
+                                <div>
+                                    <h3>ML Prediction Panel</h3>
+                                    <p>Submit network values and let the Java model score the session</p>
+                                </div>
+                            </div>
+
+                            <form id="predictionForm" class="prediction-grid">
+                                <label>
+                                    <span>Duration</span>
+                                    <input type="number" step="0.1" name="duration" value="12">
+                                </label>
+                                <label>
+                                    <span>Source Bytes</span>
+                                    <input type="number" step="0.1" name="src_bytes" value="180">
+                                </label>
+                                <label>
+                                    <span>Destination Bytes</span>
+                                    <input type="number" step="0.1" name="dst_bytes" value="220">
+                                </label>
+                                <label>
+                                    <span>Failed Logins</span>
+                                    <input type="number" step="0.1" name="failed_logins" value="0">
+                                </label>
+                                <label>
+                                    <span>Wrong Fragments</span>
+                                    <input type="number" step="0.1" name="wrong_fragment" value="0">
+                                </label>
+                                <label>
+                                    <span>Urgent Packets</span>
+                                    <input type="number" step="0.1" name="urgent" value="0">
+                                </label>
+
+                                <button type="submit" class="primary-button">Analyze Connection</button>
+                            </form>
+
+                            <section id="resultBox" class="result-card neutral">
+                                <p class="result-label">Prediction</p>
+                                <h3 id="resultTitle">Waiting for analysis</h3>
+                                <p id="resultText">Submit the form to classify the connection.</p>
+                            </section>
+                        </section>
+                    </section>
+                </section>
+            </section>
+
+            <section class="view-section" data-section="alerts">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Live Alerts</h3>
+                            <p>Detailed security incidents detected by the monitoring engine</p>
+                        </div>
+                    </div>
+                    <div id="alertsGridView" class="alerts-grid"></div>
+                </section>
+            </section>
+
+            <section class="view-section" data-section="health">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>System Health</h3>
+                            <p>Service availability, memory usage, and model readiness</p>
+                        </div>
+                    </div>
+                    <div class="health-layout">
+                        <div class="health-stat">
+                            <span>ML Engine</span>
+                            <strong>Healthy</strong>
+                        </div>
+                        <div class="health-stat">
+                            <span>Signature DB</span>
+                            <strong>Up to Date</strong>
+                        </div>
+                        <div class="health-stat">
+                            <span>CPU Load</span>
+                            <strong id="cpuLoadLarge">14%</strong>
+                        </div>
+                        <div class="health-stat">
+                            <span>Memory Usage</span>
+                            <strong id="memoryUsageLarge">30%</strong>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="view-section" data-section="blacklist">
+                <section class="panel">
+                    <div class="panel-head panel-head-inline">
+                        <div>
+                            <h3>IP Blacklist</h3>
+                            <p>Manage suspicious addresses stored by the Java backend</p>
+                        </div>
+                        <div class="toolbar">
+                            <input id="ipSearchSecondary" type="text" placeholder="Search blacklist...">
+                            <button type="button" id="addIpButtonSecondary" class="action-button">Add IP</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <th>Reputation</th>
+                                    <th>Category</th>
+                                    <th>Last Seen</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blacklistTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="view-section" data-section="forensics">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Forensics</h3>
+                            <p>Recent investigative notes and evidence collected from suspicious sessions</p>
+                        </div>
+                    </div>
+                    <div class="forensics-grid">
+                        <article class="forensic-card">
+                            <strong>Case 1042</strong>
+                            <p>Repeated failed login bursts from a single host followed by a scan pattern.</p>
+                        </article>
+                        <article class="forensic-card">
+                            <strong>Case 1047</strong>
+                            <p>SQL injection payload detected in the authentication endpoint with malformed headers.</p>
+                        </article>
+                        <article class="forensic-card">
+                            <strong>Case 1051</strong>
+                            <p>Outbound traffic spike correlated with a newly added suspicious address.</p>
+                        </article>
+                    </div>
+                </section>
+            </section>
+
+            <section class="view-section" data-section="settings">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Settings</h3>
+                            <p>Demo controls for the local SentinelScope environment</p>
+                        </div>
+                    </div>
+                    <div class="settings-list">
+                        <div class="settings-item">
+                            <span>Monitoring Mode</span>
+                            <strong>Active</strong>
+                        </div>
+                        <div class="settings-item">
+                            <span>Local Java Server</span>
+                            <strong>Port 9002</strong>
+                        </div>
+                        <div class="settings-item">
+                            <span>Model Type</span>
+                            <strong>Logistic Regression</strong>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <div id="ipModal" class="modal hidden">
+        <div class="modal-backdrop" data-close-modal="true"></div>
+        <div class="modal-card">
+            <button type="button" class="modal-close" data-close-modal="true">x</button>
+            <h3>Add Malicious IP</h3>
+            <p>Manually add a suspicious or malicious IP to the global signature list.</p>
+            <form id="ipForm" class="modal-form">
+                <label>
+                    <span>IP Address</span>
+                    <input type="text" name="ipAddress" placeholder="e.g. 1.2.3.4">
+                </label>
+                <label>
+                    <span>Reputation</span>
+                    <select name="reputation">
+                        <option value="Malicious">Malicious</option>
+                        <option value="Suspicious">Suspicious</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Category</span>
+                    <input type="text" name="category" placeholder="e.g. Botnet C&C">
+                </label>
+                <p id="ipFormError" class="form-error hidden"></p>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" data-close-modal="true">Cancel</button>
+                    <button type="submit" class="primary-button">Save to List</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
