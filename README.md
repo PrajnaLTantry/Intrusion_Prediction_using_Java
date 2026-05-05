@@ -34,7 +34,7 @@ It does **not** use Maven or Gradle. You can run it in VS Code with the Java ext
 Use:
 
 ```bat
-run.bat
+./run.bat
 ```
 
 Or manually:
